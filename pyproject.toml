@@ -7,7 +7,9 @@ authors = [
     { name = "Shelby Howard", email = "shelbyyhowardd@gmail.com" }
 ]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "python-dotenv>=1.2.4",
+]
 
 [project.scripts]
 sql-query-generator = "sql_query_generator:main"
@@ -18,5 +20,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "faker>=40.69.0",
+    "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
