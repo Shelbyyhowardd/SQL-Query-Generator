@@ -1,6 +1,6 @@
 -- Tables to build the database for the SQL Query Generator project, used to generate SQL queries defined in SQLite format
 
--- Databases notes:
+-- Database notes:
     -- Restaurant group database uses SQLite 3.37+
     -- Money columns end in _cents and hold whole cents: $12.50 is stored as 1250 to avoid rounding errors
     -- Dates are stored as text: YYYY-MM-DD. The '+0 days' checks reject impossible dates like 2026-02-30
@@ -84,8 +84,6 @@ CREATE TABLE operating_expenses (
         CHECK (category IN ('rent', 'utilities', 'marketing', 'other')),
     amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0)
 ) STRICT;
-
-
 
 -- Indexes for filtering by location and date.
 -- daily_sales needs none: its UNIQUE rule already creates one.

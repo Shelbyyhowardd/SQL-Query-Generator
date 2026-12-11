@@ -72,9 +72,7 @@ GROQ_API_KEY=your_key_here
 ```bash
 uv run python -m sql_query_generator.db.seed
 ```
-git add README.md
-git commit -m "Update README"
-git push
+
 **4. Run the agent**
 
 ```bash

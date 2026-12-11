@@ -14,33 +14,32 @@ from sql_query_generator.db.connection import connect, get_schema, run_query
 MODEL = "openai/gpt-oss-120b"  # runs on Groq
 
 
-# How the repsonse will be formated, so the AI can tell us if it needs to clarify the request or if it can generate SQL
-    
+# How the response will be formatted, so the AI can tell us if it needs to clarify the request or if it can generate SQL
 RESPONSE_FORMAT = {
-"type": "json_schema",
-"json_schema": {
-"name": "agent_reply",
-"strict": True,  # the reply must match this format
-"schema": {
-        "type": "object",
-        "properties": {
-        "reason": {"type": "string"},  # why the request is clear or unclear
-        "action": {"type": "string", "enum": ["clarify", "sql"]},
-        "question": {"type": ["string", "null"]},  # filled in when action is "clarify"
-        "sql": {"type": ["string", "null"]},  # filled in when action is "sql"
+    "type": "json_schema",
+    "json_schema": {
+        "name": "agent_reply",
+        "strict": True,  # the reply must match this format
+        "schema": {
+            "type": "object",
+            "properties": {
+                "reason": {"type": "string"},  # why the request is clear or unclear
+                "action": {"type": "string", "enum": ["clarify", "sql"]},
+                # question is filled in when action is "clarify"
+                "question": {"type": ["string", "null"]},
+                "sql": {"type": ["string", "null"]},  # filled in when action is "sql"
             },
             "required": ["reason", "action", "question", "sql"],
-            # Example: Reason is best could mean many things, so take action and ask a question. Sql will retun null if not ready
-                
+            # Example: reason is "best could mean many things", so action is clarify and sql is null
             "additionalProperties": False,
         },
     },
 }
 
+
 # ------------- Step 1: instructions ----------------
 # tell the AI its job, the table layout, today's date, and what terms like "net sales" mean
 def build_instructions(schema, today, locations):
-
     return f"""You are a friendly data assistant for the corporate team of a restaurant group.
 The people you help know the business but do not know databases. Use plain, everyday words.
 
@@ -78,6 +77,7 @@ Database tables:
 {schema}
 """
 
+
 # ------------- Step 2: ask the AI ----------------
 # send the conversation to Groq and return its decision:
 #   a clarifying question, or the finished SQL
@@ -86,11 +86,11 @@ def ask_ai(client, messages):
         model=MODEL,
         messages=messages,
         response_format=RESPONSE_FORMAT,
-        temperature=0, #this should make the AI more deterministic, so it doesn't make up answers
+        temperature=0,  # gives more consistent answers to the same question
     )
 
-    #turns the reply into a Python dict, so we can read the reason, action, question and sql
-    return json.loads(response.choices[0].message.content) 
+    # turns the reply into a Python dict, so we can read the reason, action, question and sql
+    return json.loads(response.choices[0].message.content)
 
 
 # ------------- Step 3: the agent loop ----------------
@@ -110,17 +110,22 @@ def get_sql(client, messages):
         messages.append({"role": "user", "content": answer})
 
 
+# ------------- Extra Formatting Functions ----------------
 
-# ------------- Extra Formating Functions ----------------
 
 # prints the results in neat columns
 def print_table(columns, rows):
     table = [columns]
 
     for row in rows:
-        table.append([f"{value:,.2f}" if isinstance(value, float) else str(value) for value in row])
+        table.append(
+            [
+                f"{value:,.2f}" if isinstance(value, float) else str(value)
+                for value in row
+            ]
+        )
     widths = [max(len(row[i]) for row in table) for i in range(len(columns))]
-    
+
     for row in table:
         print("  ".join(cell.ljust(width) for cell, width in zip(row, widths)))
 
@@ -148,7 +153,12 @@ def main() -> None:
     client = Groq(max_retries=5)  # wait and retry if we hit the free limit
     conn = connect()
     locations = [row[0] for row in conn.execute("SELECT name FROM locations")]
-    messages = [{"role": "system", "content": build_instructions(get_schema(conn), date.today(), locations)}]
+    messages = [
+        {
+            "role": "system",
+            "content": build_instructions(get_schema(conn), date.today(), locations),
+        }
+    ]
 
     # Instructions for the user, main chat loop, and printing the results
     print("Ask a question about your restaurants, or type 'quit' to stop.")
@@ -162,7 +172,7 @@ def main() -> None:
             print(f"\n{sql}")
             continue
         messages.append({"role": "user", "content": question})
-        
+
         # if the SQL fails, show the AI the error and let it try once more
         for attempt in range(2):
             sql = get_sql(client, messages)
@@ -170,13 +180,21 @@ def main() -> None:
                 columns, rows = run_query(conn, sql)
                 break
             except sqlite3.Error as error:
-                messages.append({"role": "user", "content": f"That SQL failed: {error}. Please fix it."})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": f"That SQL failed: {error}. Please fix it.",
+                    }
+                )
         else:
-            print("\nAgent: Sorry, I couldn't work that one out. Could you ask it another way?")
+            print(
+                "\nAgent: Sorry, I couldn't work that one out. Could you ask it another way?"
+            )
             continue
 
         print(f"\nAgent: {explain_answer(client, messages, columns, rows)}\n")
         print_table(columns, rows)
+
 
 if __name__ == "__main__":
     main()

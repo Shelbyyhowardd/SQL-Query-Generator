@@ -1,7 +1,7 @@
 [project]
 name = "sql-query-generator"
 version = "0.1.0"
-description = "Add your description here"
+description = "An AI agent that turns plain-English restaurant questions into SQL, asking for clarification when a request is unclear"
 readme = "README.md"
 authors = [
     { name = "Shelby Howard", email = "shelbyyhowardd@gmail.com" }
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-sql-query-generator = "sql_query_generator:main"
+sql-query-generator = "sql_query_generator.agent:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
