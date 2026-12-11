@@ -1,13 +1,112 @@
-# Interactive Resturant SQL Query Generator
-### Create by Shelby Howard 
-An interactive SQL Query Generator that assist non-technical user query a database.
+# Interactive Restaurant SQL Query Generator
 
-## WIP/TD:
+### Created by Shelby Howard
 
-- Finished custom database to test data with working seed file pulling from schema sql file
-- Tested with SQL database temp test.py file/ passed test
+An interactive SQL query generator that helps non-technical users get answers from a database. Ask a question in plain English, and the agent asks for more detail if your request is unclear, writes and runs the SQL, and explains the result.
 
-## Current Database:
+## How to use it
+
+The agent has access to all of the restaurants in your region. You can ask it to pull data, compare locations and calculate percentages for a quick performance check on your stores.
+
+For example, ask for the net sales of each location, then compare them with labor costs to see how each store is doing.
+
+**Questions to try**
+
+- What was the best performing location last month?
+- What were net sales by location last month?
+- How did downtown do last month?
+- How many employees are at each location?
+
+**Commands**
+
+| Type | What it does |
+|---|---|
+| `sql` | Shows the SQL behind the last answer |
+| `quit` | Closes the chat |
+
+**Example chat**
+
+```text
+You: What was the best performing location last month?
+
+Agent: Which metric should we use to rank the best performing location for last month?
+Options: total net sales, total profit after purchases, full profit, profit percentage.
+You: profit after everything
+
+Agent: Huntington Beach Boardwalk was the top location, earning $19,117.32 in profit last month.
+
+Location                    Full Profit
+Huntington Beach Boardwalk  19,117.32
+Orange Circle               16,105.94
+Downtown Disney             4,429.78
+Downtown Brea               3,885.17
+Downtown LA                 2,033.74
+```
+
+## Startup instructions
+
+**You will need**
+
+- Python 3.10 or newer
+- [uv](https://docs.astral.sh/uv/)
+- A free API key from [Groq](https://console.groq.com)
+
+**1. Download the project and install the packages**
+
+```bash
+git clone https://github.com/Shelbyyhowardd/SQL-Query-Generator.git
+cd SQL-Query-Generator
+uv sync
+```
+
+**2. Add your API key**
+
+Create a file named `.env` in the project folder with this line:
+
+```text
+GROQ_API_KEY=your_key_here
+```
+
+**3. Build the database**
+
+```bash
+uv run python -m sql_query_generator.db.seed
+```
+git add README.md
+git commit -m "Update README"
+git push
+**4. Run the agent**
+
+```bash
+uv run python -m sql_query_generator.agent
+```
+
+Run the commands from the project folder. If the agent pauses, it is usually waiting on Groq's free usage limit.
+
+## Project status
+
+### Completed
+
+- Custom SQLite database with 6 tables, built by a seed script from the SQL schema file
+- Database checked with a temporary test file
+- Groq API connection
+- Structured responses, so every AI reply follows the same format
+- Clarifying questions and follow-up questions
+
+### Corrections along the way
+
+- The agent now knows the location names, so it can handle shortened or misspelled ones
+- If a query fails, the agent reads the error and tries once more
+- `quit` now works at any point in the chat
+
+### To do
+
+- Add automated tests to the project
+- Measure accuracy with a set of clear and unclear questions
+
+## Current database
+
+The data is made up for this project.
 
 | Name | Type | Description | Columns | Rows |
 |---|---|---|---|---|
@@ -18,3 +117,50 @@ An interactive SQL Query Generator that assist non-technical user query a databa
 | `labor_records` | Table | Hours worked, overtime and labor cost per employee per day | `labor_id`, `employee_id`, `location_id`, `business_date`, `hours_worked`, `overtime_hours`, `labor_cost_cents` | About 25,000 |
 | `purchases` | Table | Food, packaging, cleaning supplies and other purchases from vendors | `purchase_id`, `location_id`, `date`, `category`, `vendor`, `amount_cents` | About 3,200 |
 | `operating_expenses` | Table | Monthly rent, utilities, marketing and other costs | `expense_id`, `location_id`, `date`, `category`, `amount_cents` | 380 |
+
+## Current architecture
+
+The project is written in Python and managed with uv. It has two parts: a SQLite database, and an AI agent that can read the database but not change it.
+
+### How a question is answered
+
+```mermaid
+flowchart TD
+    A[User asks a question] --> B[AI checks the question against the schema]
+    B --> C{Is it clear?}
+    C -- No --> D[Agent asks a clarifying question]
+    D --> E[User answers]
+    E --> B
+    C -- Yes --> F[AI writes the SQL]
+    F --> G[Query runs on a read-only connection]
+    G -- Error, one retry --> B
+    G -- Success --> H[Agent explains the answer and shows the table]
+```
+
+### Project files
+
+All of these are in `src/sql_query_generator/`.
+
+| File | What it does |
+|---|---|
+| `agent.py` | Runs the chat, sends questions to the AI and handles the clarifying loop |
+| `db/schema.sql` | Defines the tables, columns and data rules |
+| `db/seed.py` | Builds the database and fills it with sample data |
+| `db/connection.py` | Opens the database as read-only, reads the schema and runs queries |
+
+### Tools
+
+| Tool | Used for |
+|---|---|
+| Groq (`openai/gpt-oss-120b`) | Understanding questions, writing SQL and explaining results |
+| SQLite | Storing the restaurant data |
+| Faker | Generating employee names |
+| uv | Managing Python packages |
+
+### Design choices
+
+- **Custom agent loop:** The loop is written in plain Python instead of using an agent framework, which keeps it small and easy to follow.
+- **Structured responses:** Each AI reply is either a clarifying question or a SQL query, so the program always knows what to do next.
+- **Read-only access:** The agent cannot change or delete data, even if the AI writes a query that tries to.
+- **Query limits:** Queries stop after 5 seconds and return no more than 100 rows.
+- **Results from the database:** The table comes directly from the query, so users can check the AI's explanation against the real numbers.
