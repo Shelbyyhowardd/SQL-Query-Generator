@@ -21,8 +21,8 @@ LOCATIONS = [
     #location_id, name, city, region, opening_date
     (110, "Downtown LA", "Los Angeles", "LA", "2010-05-15"),
     (111, "Downtown Disney", "Anaheim", "OC", "2012-08-22"),
-    (112, "Suburban", "Brea", "OC", "2015-03-10"),
-    (113, "Boardwalk", "Newport Beach", "OC", "2018-07-01"),
+    (112, "Downtown Brea", "Brea", "OC", "2015-03-10"),
+    (113, "Huntington Beach Boardwalk", "Huntington Beach", "OC", "2018-07-01"),
     (114, "Orange Circle", "Orange", "OC", "2020-11-05")
 ]
 
@@ -32,8 +32,8 @@ LOCATIONS = [
 MONTHLY_NET_SALES = {
     110: 13_500_000,  # Downtown LA
     111: 20_000_000,  # Downtown Disney
-    112: 7_000_000,  # Suburban
-    113: 12_500_000,  # Boardwalk
+    112: 7_000_000,  # Downtown Brea
+    113: 12_500_000,  # Huntington BeachBoardwalk
     114: 10_000_000,  # Orange Circle
 }
 
@@ -57,8 +57,8 @@ BASE_RATES = {
 MANAGER_RATES = {
     110: 3800,  # Downtown LA
     111: 3400,  # Downtown Disney (3600 after the bonus)
-    112: 2900,  # Suburban
-    113: 3500,  # Boardwalk
+    112: 2900,  # Downtown Brea
+    113: 3500,  # Huntington Beach Boardwalk
     114: 3200,  # Orange Circle
 }
 
@@ -89,8 +89,8 @@ WEEKLY_HOURS = {
 LOCATION_HOURS_FACTOR = {
     110: 1.05,  # Downtown LA
     111: 1.20,  # Downtown Disney
-    112: 0.90,  # Suburban
-    113: 1.00,  # Boardwalk
+    112: 0.90,  # Downtown Brea
+    113: 1.00,  # Huntington Beach Boardwalk
     114: 0.95,  # Orange Circle
 }
 
@@ -103,8 +103,8 @@ MAX_SHIFT_HOURS = 8
 PURCHASE_SHARE = {
     110: 0.34,  # Downtown LA
     111: 0.33,  # Downtown Disney
-    112: 0.31,  # Suburban
-    113: 0.30,  # Boardwalk
+    112: 0.31,  # Downtown Brea
+    113: 0.30,  # Huntington Beach Boardwalk
     114: 0.29,  # Orange Circle
 }
 
@@ -123,8 +123,8 @@ DELIVERY_WEEKDAYS = [0, 3]  # Monday and Thursday
 EXPENSE_SHARE = {
     110: 0.25,  # Downtown LA
     111: 0.28,  # Downtown Disney
-    112: 0.25,  # Suburban
-    113: 0.21,  # Boardwalk
+    112: 0.25,  # Downtown Brea
+    113: 0.21,  # Huntington Beach Boardwalk
     114: 0.21,  # Orange Circle
 }
 
@@ -295,7 +295,7 @@ def seed_operating_expenses(conn, business_dates):
 def main() -> None:
     business_dates = get_business_dates(date.today())
     conn = create_database()  # create the database
-    
+
     with conn:
         seed_locations(conn)  # seed the locations table
         seed_employees(conn)  # seed the employees table
