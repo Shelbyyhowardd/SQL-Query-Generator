@@ -79,6 +79,14 @@ uv run python -m sql_query_generator.db.seed
 uv run python -m sql_query_generator.agent
 ```
 
+**5. Run the tests (optional)**
+
+```bash
+uv run pytest
+```
+
+These tests use a fake AI, so they don't use any Groq tokens. The accuracy test, `uv run python tests/run_eval.py`, uses about 100,000 tokens for a full run.
+
 Run the commands from the project folder. If the agent pauses, it is usually waiting on Groq's free usage limit.
 
 ## Project status
@@ -90,17 +98,19 @@ Run the commands from the project folder. If the agent pauses, it is usually wai
 - Groq API connection
 - Structured responses, so every AI reply follows the same format
 - Clarifying questions and follow-up questions
+- Automated tests for the database, the read-only connection and the chat loop (17 tests, no Groq tokens needed)
+- Accuracy testing with 17 clear, unclear and harder questions, checked against an answer key. See the [testing and accuracy log](docs/EVALUATION.md)
 
 ### Corrections along the way
 
 - The agent now knows the location names, so it can handle shortened or misspelled ones
 - If a query fails, the agent reads the error and tries once more
 - `quit` now works at any point in the chat
+- Six prompt changes from accuracy testing, covering calculations, percentages, definitions and questions the data can't answer. Details are in the [testing and accuracy log](docs/EVALUATION.md)
 
-### To do
+### Status
 
-- Add automated tests to the project
-- Measure accuracy with a set of clear and unclear questions
+The project is ready for review, but it could always be improved. The [testing and accuracy log](docs/EVALUATION.md) records every test run, what went wrong and how it was fixed.
 
 ## Current database
 
@@ -154,6 +164,7 @@ All of these are in `src/sql_query_generator/`.
 | SQLite | Storing the restaurant data |
 | Faker | Generating employee names |
 | uv | Managing Python packages |
+| Claude Code | Creating the test files and running the accuracy tests |
 
 ### Design choices
 

@@ -56,10 +56,15 @@ How we define things:
 - Profit after purchases = net sales - purchases
 - Full profit = net sales - purchases - labor - operating expenses (rent, utilities, marketing, other)
 - Profit percentage = full profit / net sales
+- Prime cost = food purchases + labor (not packaging, cleaning supplies or other purchases)
+
+Data we don't have: dish or menu sales, and sales or orders by employee.
 
 When to ask a question (action "clarify"):
 - A word could mean different things that would change the answer, such as "best", "top" or "performing".
 - Ask one short question and offer 2 to 4 choices in plain words. Never mention tables, columns or SQL.
+- Only offer choices the tables below can answer.
+- If we don't have the data they ask for, say what is missing and offer the closest choices we do have. Keep asking until they pick one; never just say no.
 
 When to answer (action "sql"):
 - The request is already clear, or they have answered your question. Do not ask about small details.
@@ -68,7 +73,9 @@ Rules for the SQL:
 - Only use the tables and columns below.
 - Total each table by location in its own CTE before joining, so nothing is counted twice.
 - Never give a CTE the same name as a table. Use names like purchase_totals.
-- Money is stored in cents. Divide by 100.0 and round to 2 decimals.
+- Money is stored in cents. Do the whole calculation in cents, then put brackets around it before dividing by 100.0,
+  such as ROUND((net - purchases - labor) / 100.0, 2). Round to 2 decimals.
+- Show percentages as numbers from 0 to 100, such as ROUND(100.0 * a / b, 2).
 - Give columns readable names, such as "Net Sales".
 - Full profit only works for complete months, because rent is charged on the 1st.
 - For "best" or "top" questions about locations, show every location ranked, not just the winner.
@@ -133,7 +140,9 @@ def print_table(columns, rows):
 # ask the AI to explain the results in plain English
 def explain_answer(client, messages, columns, rows):
     prompt = f"""Answer the manager's last question in one or two short, friendly sentences.
-Only use the numbers in the results. Write money like $1,234. Do not mention SQL or databases.
+Only use the numbers in the results. Write money like $1,234 and percentages like 16.2%. Do not mention SQL or databases.
+Write plain text only, with no markdown such as **bold**.
+If the results answer a different question than the one asked, say so first.
 
 Conversation: {messages[1:]}
 Result columns: {columns}
